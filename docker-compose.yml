@@ -1,0 +1,13 @@
+services:
+  api-celular:
+    build: .
+    container_name: uti_celular_api
+    environment:
+      - NOME_LOJA=UTI CELULAR
+      - ADMIN_USER=admin
+      - ADMIN_PASS=uti2026
+    ports:
+      - "8095:8000"
+    volumes:
+      - ./dados:/app/dados
+    restart: unless-stopped

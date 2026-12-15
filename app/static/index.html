@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTI CELULAR • ERP</title>
+<style>
+:root { --bg:#0b1120; --side:#111827; --card:#1e293b; --brd:#334155; --txt:#f8fafc; --mut:#94a3b8; --pri:#3b82f6; --ok:#10b981; --wrn:#f59e0b; --err:#ef4444; }
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+body { background:var(--bg); color:var(--txt); min-height:100vh; }
+#login-screen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+.login-box { background:var(--card); border:1px solid var(--brd); border-radius:16px; padding:32px; width:100%; max-width:360px; text-align:center; }
+.login-box h1 { color:#38bdf8; margin-bottom:6px; font-size:1.5rem; }
+#app-screen { display:none; min-height:100vh; }
+.sidebar { width:235px; background:var(--side); border-right:1px solid var(--brd); padding:20px 14px; display:flex; flex-direction:column; justify-content:space-between; position:fixed; height:100vh; }
+.brand { display:flex; align-items:center; gap:10px; padding:0 10px 18px; border-bottom:1px solid var(--brd); margin-bottom:16px; }
+.brand h1 { font-size:1.15rem; color:#38bdf8; }
+.nav { display:flex; flex-direction:column; gap:6px; }
+.nav button { background:transparent; color:var(--mut); border:none; padding:11px 12px; border-radius:9px; text-align:left; font-size:0.9rem; font-weight:600; cursor:pointer; display:flex; gap:10px; }
+.nav button:hover { background:rgba(255,255,255,0.05); color:var(--txt); }
+.nav button.active { background:rgba(59,130,246,0.18); color:#60a5fa; border-left:3px solid var(--pri); }
+.side-foot { border-top:1px solid var(--brd); padding-top:14px; display:flex; flex-direction:column; gap:8px; }
+.main { margin-left:235px; flex:1; padding:24px; max-width:1300px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+.topbar p { color:var(--mut); font-size:0.85rem; }
+.tab { display:none; } .tab.active { display:block; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:14px; margin-bottom:20px; }
+.kpi { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:16px; }
+.kpi span { font-size:0.74rem; color:var(--mut); text-transform:uppercase; font-weight:700; }
+.kpi strong { display:block; font-size:1.4rem; margin-top:6px; }
+.box { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:18px; margin-bottom:18px; }
+.box-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+input, select { padding:10px 12px; border-radius:8px; border:1px solid var(--brd); background:#0f172a; color:var(--txt); font-size:0.9rem; width:100%; }
+.btn { padding:9px 14px; border-radius:8px; border:none; font-weight:600; cursor:pointer; color:#fff; background:var(--pri); font-size:0.86rem; }
+.btn-ok { background:var(--ok); } .btn-wrn { background:var(--wrn); color:#0f172a; } .btn-err { background:var(--err); }
+.btn-gh { background:#0f172a; border:1px solid var(--brd); } .btn-sm { padding:5px 9px; font-size:0.78rem; }
+.btn-crit.active { background:var(--err); border-color:var(--err); }
+.pdv-grid { display:grid; grid-template-columns:1.1fr 0.9fr; gap:18px; align-items:start; }
+.total-box { background:#0f172a; border:1px dashed var(--ok); border-radius:10px; padding:14px; text-align:right; margin:12px 0; }
+.total-box strong { font-size:1.65rem; color:#34d399; display:block; }
+.stack { display:flex; flex-direction:column; gap:11px; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--brd); font-size:0.85rem; white-space:nowrap; }
+th { color:var(--mut); font-size:0.73rem; text-transform:uppercase; }
+.bdg { padding:3px 8px; border-radius:12px; font-size:0.72rem; font-weight:700; }
+.bdg-ok { background:rgba(16,185,129,0.15); color:#34d399; } .bdg-low { background:rgba(239,68,68,0.15); color:#f87171; } .bdg-wrn { background:rgba(245,158,11,0.15); color:#fbbf24; }
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; padding:16px; z-index:99; }
+.modal-bg.open { display:flex; }
+.modal { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:22px; width:100%; max-width:440px; }
+@media(max-width:820px){ #app-screen{flex-direction:column;} .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;} .main{margin-left:0;} .pdv-grid{grid-template-columns:1fr;} .side-foot{display:none;} }
+</style>
+</head>
+<body>
+<div id="login-screen"><div class="login-box"><div style="font-size:2.4rem;margin-bottom:8px;">📱</div><h1>UTI CELULAR</h1><p style="color:#94a3b8;font-size:0.85rem;margin-bottom:18px;">Acesso restrito ao sistema</p><form id="f-login" class="stack"><input type="text" id="l-user" placeholder="Usuário" value="admin" required><input type="password" id="l-pass" placeholder="Senha" required><button type="submit" class="btn" style="padding:12px;">🔐 Entrar</button></form></div></div>
+<div id="app-screen">
+  <aside class="sidebar">
+    <div><div class="brand"><span>📱</span><h1>UTI CELULAR</h1></div><nav class="nav"><button type="button" class="active" onclick="ui.aba('dash',this)">📊 Visão Geral</button><button type="button" onclick="ui.aba('pdv',this)">🛒 Balcão (PDV)</button><button type="button" onclick="ui.aba('os',this)">🔧 Ordens de Serviço</button><button type="button" onclick="ui.aba('est',this)">📦 Estoque & Peças</button></nav></div>
+    <div class="side-foot"><button type="button" class="btn btn-gh btn-sm" onclick="ui.csv()">📊 Exportar CSV</button><button type="button" class="btn btn-err btn-sm" onclick="ui.sair()">🚪 Sair</button></div>
+  </aside>
+  <main class="main">
+    <section id="tab-dash" class="tab active">
+      <div class="topbar"><div><h2>Visão Geral</h2><p>Faturamento, lucro líquido e status operacional</p></div><button type="button" class="btn btn-ok" onclick="ui.aba('pdv',document.querySelectorAll('.nav button')[1])">+ Nova Venda</button></div>
+      <div class="kpis">
+        <div class="kpi"><span>Faturamento Total</span><strong id="k-fat" style="color:#34d399">R$ 0,00</strong></div>
+        <div class="kpi"><span>Lucro Líquido Vendas</span><strong id="k-luc" style="color:#38bdf8">R$ 0,00</strong></div>
+        <div class="kpi"><span>Patrimônio Estoque</span><strong id="k-val">R$ 0,00</strong></div>
+        <div class="kpi"><span>OS em Aberto</span><strong id="k-os" style="color:#fbbf24">0</strong></div>
+        <div class="kpi"><span>Alertas Reposição</span><strong id="k-cri" style="color:#f87171">0</strong></div>
+      </div>
+      <div class="box"><div class="box-head"><h3>📁 Resumo por Categoria</h3></div><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Modelos</th><th>Peças</th><th>Valor em Estoque</th></tr></thead><tbody id="tb-cat"></tbody></table></div></div>
+    </section>
+    <section id="tab-pdv" class="tab">
+      <div class="topbar"><div><h2>Balcão de Vendas (PDV)</h2><p>Carrinho multi-itens com desconto e pagamento</p></div></div>
+      <div class="pdv-grid">
+        <div class="box"><div class="box-head"><h3>🛒 Carrinho do Cliente</h3></div>
+          <div class="row2" style="margin-bottom:10px;"><select id="v-prod"></select><div style="display:flex;gap:8px;"><input type="number" id="v-qtd" min="1" value="1" style="width:75px;"><button type="button" class="btn" style="flex:1;" onclick="ui.addCarrinho()">+ Add</button></div></div>
+          <div class="table-wrap" style="margin-bottom:12px;"><table><thead><tr><th>Item</th><th>Qtd</th><th>Subtotal</th><th></th></tr></thead><tbody id="tb-cart"></tbody></table></div>
+          <div class="row2"><div><label style="font-size:0.76rem;color:#94a3b8;">Desconto (R$)</label><input type="number" id="v-desc" min="0" step="0.01" value="0" oninput="ui.renderCart()"></div><div><label style="font-size:0.76rem;color:#94a3b8;">Pagamento</label><select id="v-pgto"><option value="PIX">💠 PIX</option><option value="Cartão de Crédito">💳 Crédito</option><option value="Cartão de Débito">💳 Débito</option><option value="Dinheiro">💵 Dinheiro</option></select></div></div>
+          <div class="total-box"><span id="v-sub-txt" style="font-size:0.8rem;color:#94a3b8;">Subtotal: R$ 0,00</span><strong id="v-tot">R$ 0,00</strong></div>
+          <button type="button" class="btn btn-ok" style="width:100%;padding:12px;font-size:1rem;" onclick="ui.finalizarVenda()">✅ Concluir Venda</button>
+        </div>
+        <div class="box"><div class="box-head"><h3>🧾 Últimas Vendas</h3></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Produto</th><th>Qtd</th><th>Pgto</th><th>Total</th><th>Lucro</th></tr></thead><tbody id="tb-ven"></tbody></table></div></div>
+      </div>
+    </section>
+    <section id="tab-os" class="tab">
+      <div class="topbar"><div><h2>Assistência Técnica (OS)</h2><p>Controle de aparelhos em manutenção</p></div><button type="button" class="btn" onclick="ui.modalOS()">➕ Nova Ordem de Serviço</button></div>
+      <div class="box"><div class="table-wrap"><table><thead><tr><th>OS #</th><th>Cliente</th><th>Aparelho</th><th>Defeito</th><th>Senha</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-os"></tbody></table></div></div>
+    </section>
+    <section id="tab-est" class="tab">
+      <div class="topbar"><div><h2>Controle de Estoque</h2><p>Aparelhos, capas, películas, cabos e peças</p></div><button type="button" class="btn" onclick="ui.modalNovo()">➕ Novo Produto</button></div>
+      <div class="box">
+        <div class="box-head"><input type="text" id="busca" style="max-width:300px" placeholder="🔍 Buscar modelo ou marca..." oninput="ui.renderEst()"><button type="button" id="b-crit" class="btn btn-gh btn-crit" onclick="ui.toggleCrit()">⚠️ Só Críticos</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Modelo</th><th>Marca</th><th>Categoria</th><th>Custo</th><th>Venda</th><th>Qtd</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb-est"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="m-prod" class="modal-bg"><div class="modal"><h3 id="m-tit" style="margin-bottom:14px;color:#38bdf8">Produto</h3>
+  <form id="f-prod" class="stack">
+    <input type="hidden" id="p-id">
+    <input type="text" id="p-mod" placeholder="Modelo (ex: iPhone 15)" required>
+    <input type="text" id="p-mar" placeholder="Marca (ex: Apple)" required>
+    <select id="p-cat"><option value="1">Smartphones</option><option value="2">Capinhas</option><option value="5">Películas</option><option value="3">Carregadores e Cabos</option><option value="4">Peças de Reparo</option></select>
+    <div class="row2"><input type="number" step="0.01" id="p-cus" placeholder="Custo R$" value="0" required><input type="number" step="0.01" id="p-pre" placeholder="Venda R$" required></div>
+    <div class="row2"><input type="number" id="p-qtd" placeholder="Qtd Atual" required><input type="number" id="p-min" placeholder="Mínimo" value="3" required></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button type="button" class="btn btn-gh" onclick="ui.fechar('m-prod')">Cancelar</button><button type="submit" class="btn">💾 Salvar</button></div>
+  </form>
+</div></div>
+<div id="m-os" class="modal-bg"><div class="modal"><h3 style="margin-bottom:14px;color:#38bdf8">🔧 Nova Ordem de Serviço</h3>
+  <form id="f-os" class="stack">
+    <input type="text" id="os-cli" placeholder="Nome do Cliente" required>
+    <input type="text" id="os-tel" placeholder="WhatsApp / Telefone">
+    <div class="row2"><input type="text" id="os-apa" placeholder="Aparelho (ex: Moto G84)" required><input type="text" id="os-sen" placeholder="Senha da Tela"></div>
+    <input type="text" id="os-def" placeholder="Defeito / Serviço (ex: Troca de Tela)" required>
+    <div class="row2"><input type="number" step="0.01" id="os-val" placeholder="Valor R$" value="0" required><select id="os-sta"><option value="Em Análise">Em Análise</option><option value="Aguardando Peça">Aguardando Peça</option><option value="Pronto">Pronto</option><option value="Entregue">Entregue</option></select></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button type="button" class="btn btn-gh" onclick="ui.fechar('m-os')">Cancelar</button><button type="submit" class="btn">💾 Abrir OS</button></div>
+  </form>
+</div></div>
+<div id="m-recibo" class="modal-bg"><div class="modal" style="text-align:center;border-color:#10b981;"><div style="font-size:2.8rem;margin-bottom:6px;">✅</div><h3 style="color:#34d399;font-size:1.3rem;">Venda Concluída!</h3><p style="color:#94a3b8;font-size:0.82rem;margin-bottom:14px;">Comprovante • UTI CELULAR</p><div id="rec-txt" style="background:#0f172a;border:1px dashed #334155;border-radius:10px;padding:14px;text-align:left;font-size:0.9rem;line-height:1.6;margin-bottom:16px;"></div><div style="display:flex;gap:10px;justify-content:center;"><button type="button" class="btn btn-gh" onclick="window.print()">🖨️ Imprimir</button><button type="button" class="btn btn-ok" style="min-width:110px;font-size:1rem;" onclick="ui.fechar('m-recibo')">OK</button></div></div></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
